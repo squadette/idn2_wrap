@@ -23,6 +23,9 @@ module Idn2Wrap
 
     # const char *idn2_strerror(int rc);
     attach_function :idn2_strerror, [:int], :string
+
+    # const char *idn2_check_version(const char *req_version);
+    attach_function :idn2_check_version, [:string], :string
   end
 
   # Raised on non-zero libidn2 return codes.
@@ -85,5 +88,15 @@ module Idn2Wrap
     ensure
       LibC.free(out_p)
     end
+  end
+
+  # Return the libidn2 version string, or nil if the runtime version is
+  # older than the given minimum.
+  #
+  # @param req_version [String, nil] Minimum version required (e.g., "2.3.0"), or nil
+  # @return [String, nil] Actual version string, or nil if requirement not met
+  def check_version(req_version = nil)
+    v = IDN2.idn2_check_version(req_version)
+    v.nil? ? nil : v.dup.force_encoding("UTF-8")
   end
 end

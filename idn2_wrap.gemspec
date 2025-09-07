@@ -3,7 +3,7 @@
 Gem::Specification.new do |spec|
   spec.name          = "idn2_wrap"
   spec.version       = File.read(File.expand_path("lib/idn2_wrap/version.rb", __dir__)).match(/VERSION\s*=\s*["'](.+)["']/)[1]
-  spec.authors       = ["Alexey Makhotkin"]
+  spec.authors       = ["Alexey Makhotkin / ChatGPT"]
   spec.email         = ["squadette@gmail.com"]
 
   spec.summary       = "Minimal FFI wrapper for libidn2: to_ascii / to_unicode"

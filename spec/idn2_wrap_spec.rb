@@ -70,4 +70,26 @@ RSpec.describe Idn2Wrap do
       }
     end
   end
+
+  describe ".check_version" do
+    it "returns a non-empty UTF-8 version string when no minimum is required" do
+      v = Idn2Wrap.check_version
+      expect(v).to be_a(String)
+      expect(v).not_to be_empty
+      expect(v.encoding).to eq(Encoding::UTF_8)
+      # Typical libidn2 versions look like "2.3.4" (optionally with suffixes)
+      expect(v).to match(/\A\d+\.\d+(\.\d+)?([\-+].+)?\z/)
+    end
+
+    it "returns nil when the requested minimum version is absurdly high" do
+      expect(Idn2Wrap.check_version("999.0.0")).to be_nil
+    end
+
+    it "accepts a realistic minimum and returns the actual version if satisfied" do
+      # Pick a very old baseline so modern installs pass.
+      v = Idn2Wrap.check_version("1.0.0")
+      expect(v).to be_a(String)
+      expect(v).not_to be_empty
+    end
+  end
 end
