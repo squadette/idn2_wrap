@@ -1,0 +1,12 @@
+volumes:
+  idn2_wrap-rvm:
+
+services:
+  shell:
+    build: .
+    volumes:
+      - type: bind
+        source: .
+        target: /var/idn2_wrap/src
+        consistency: cached
+      - idn2_wrap-rvm:/var/idn2_wrap/rvm
