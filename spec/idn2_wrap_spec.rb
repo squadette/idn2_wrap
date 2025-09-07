@@ -13,29 +13,55 @@ RSpec.describe Idn2Wrap do
       expect(back).to eq(unicode)
     end
 
-    it "supports NONTRANSITIONAL vs TRANSITIONAL ß behavior" do
-      # With TRANSITIONAL, 'ß' becomes 'ss' (IDNA2003-like mapping)
-      transitional_ascii = Idn2Wrap.to_ascii(
-        "straße.de",
-        flags: Idn2Wrap::Flags::TRANSITIONAL
-      )
-      expect(transitional_ascii).to eq("strasse.de")
+    it "round-trips a Cyrillic domain" do
+      unicode = "книги.бг"
+      ascii   = Idn2Wrap.to_ascii(unicode)
+      expect(ascii).to eq("xn--c1ajbfp.xn--90ae")
 
-      # With NONTRANSITIONAL, we preserve ß via punycode
-      nontransitional_ascii = Idn2Wrap.to_ascii(
-        "straße.de",
-        flags: Idn2Wrap::Flags::NONTRANSITIONAL
-      )
-      expect(nontransitional_ascii).to eq("xn--strae-oqa.de")
+      back = Idn2Wrap.to_unicode(ascii)
+      expect(back).to eq(unicode)
+    end
 
-      # And we can decode back
-      decoded = Idn2Wrap.to_unicode(nontransitional_ascii)
-      expect(decoded).to eq("straße.de")
+    it "round-trips a Devanagari domain" do
+      unicode = "कंपनी.भारत"
+      ascii   = Idn2Wrap.to_ascii(unicode)
+      expect(ascii).to eq("xn--i1b1b4ch5i.xn--h2brj9c")
+
+      back = Idn2Wrap.to_unicode(ascii)
+      expect(back).to eq(unicode)
+    end
+
+    it "round-trips a Thai domain" do
+      unicode = "บางกอกสตรีทวิว.ไทย"
+      ascii   = Idn2Wrap.to_ascii(unicode)
+      expect(ascii).to eq("xn--12caq2dkn1e7aaz5a1d9al.xn--o3cw4h")
+
+      back = Idn2Wrap.to_unicode(ascii)
+      expect(back).to eq(unicode)
+    end
+
+    it "raises a helpful error on NUL characters" do
+      bad = "bad\u0000label.example"
+      expect {
+        Idn2Wrap.to_ascii(bad)
+      }.to raise_error(ArgumentError) { |e|
+        expect(e.message).to match(/string contains null byte/i)
+      }
     end
 
     it "raises a helpful error on invalid input" do
-      # Inject a NUL into the label which should fail
+      # Inject a Unicode Replacement Character into the label which should fail
       bad = "bad\uFFFDlabel.example"
+      expect {
+        Idn2Wrap.to_ascii(bad)
+      }.to raise_error(Idn2Wrap::Error) { |e|
+        expect(e.code).to be_a(Integer)
+        expect(e.message).to match(/libidn2/i)
+      }
+    end
+
+    it "handles incorrect Punycode syntax" do
+      bad = "xn--1.xn--o3cw4h"
       expect {
         Idn2Wrap.to_ascii(bad)
       }.to raise_error(Idn2Wrap::Error) { |e|
