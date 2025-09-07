@@ -18,8 +18,8 @@ module Idn2Wrap
     # int idn2_to_ascii_8z(const char *input, char **output, int flags);
     attach_function :idn2_to_ascii_8z, [:string, :pointer, :int], :int
 
-    # int idn2_to_unicode_8z(const char *input, char **output, int flags);
-    attach_function :idn2_to_unicode_8z, [:string, :pointer, :int], :int
+    # int idn2_to_unicode_8z8z(const char *input, char **output, int flags);
+    attach_function :idn2_to_unicode_8z8z, [:string, :pointer, :int], :int
 
     # const char *idn2_strerror(int rc);
     attach_function :idn2_strerror, [:int], :string
@@ -76,12 +76,12 @@ module Idn2Wrap
   # @raise [Idn2Wrap::Error] on libidn2 failure
   def to_unicode(input, flags: 0)
     out_pp = FFI::MemoryPointer.new(:pointer)
-    rc = IDN2.idn2_to_unicode_8z(input, out_pp, flags)
+    rc = IDN2.idn2_to_unicode_8z8z(input, out_pp, flags)
     raise Error.new(rc, IDN2.idn2_strerror(rc)) unless rc == 0
 
     out_p = out_pp.read_pointer
     begin
-      out_p.read_string
+      out_p.read_string.force_encoding("UTF-8").encode("UTF-8", invalid: :replace, undef: :replace)
     ensure
       LibC.free(out_p)
     end

@@ -16,6 +16,8 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "ffi", ">= 1.15", "< 2.0"
 
+  spec.add_development_dependency "rspec", "~> 3.12"
+
   spec.metadata = {
     "source_code_uri" => spec.homepage
   }
